@@ -1,0 +1,240 @@
+/* ==========================================================================
+   SKYLINE — Air & Weather Instrument Panel
+   Design tokens: cool atmospheric palette, AQI signal colors carry meaning,
+   Space Grotesk (display) + Inter (body) + IBM Plex Mono (readings).
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  /* base neutrals */
+  --ink:        #0D1321;
+  --ink-soft:   #171F33;
+  --paper:      #F4F7F5;
+  --paper-soft: #E7ECEA;
+  --steel:      #4A6FA1;
+  --steel-soft: #7C97BE;
+  --haze:       #8B96A3;
+  --line:       rgba(139,150,163,0.22);
+
+  /* AQI signal colors — these carry real meaning, not decoration */
+  --aqi-good:      #4FB477;
+  --aqi-moderate:  #E4C05C;
+  --aqi-sensitive: #E08D4B;
+  --aqi-unhealthy: #D9534F;
+  --aqi-very:      #8E5FA8;
+  --aqi-hazard:    #7A2E32;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 30px rgba(13,19,33,0.14);
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* theme surface (swapped by [data-theme]) */
+  --bg: var(--paper);
+  --bg-elevated: rgba(255,255,255,0.62);
+  --text: var(--ink);
+  --text-muted: #55607A;
+  --border: rgba(13,19,33,0.10);
+}
+
+[data-theme="dark"]{
+  --bg: var(--ink);
+  --bg-elevated: rgba(23,31,51,0.62);
+  --text: var(--paper);
+  --text-muted: #A9B3C4;
+  --border: rgba(244,247,245,0.10);
+}
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+body{
+  margin:0;
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  transition: background .4s ease, color .4s ease;
+  min-height:100vh;
+}
+h1,h2,h3,h4{ font-family: var(--font-display); margin:0; letter-spacing:-0.01em; }
+.mono{ font-family: var(--font-mono); }
+button{ font-family: inherit; cursor:pointer; }
+::selection{ background: var(--steel); color:#fff; }
+:focus-visible{ outline: 2px solid var(--steel); outline-offset: 2px; }
+
+/* glass surface */
+.glass{
+  background: var(--bg-elevated);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+/* ---------- shell layout ---------- */
+.app-shell{
+  display:grid;
+  grid-template-columns: 280px 1fr;
+  min-height:100vh;
+}
+@media (max-width: 900px){
+  .app-shell{ grid-template-columns: 1fr; }
+  .sidebar{ order:2; }
+}
+
+/* ---------- signature element: the sky band ---------- */
+.skyband{
+  position:relative;
+  height: 96px;
+  border-radius: var(--radius);
+  overflow:hidden;
+  margin: 16px 20px 0;
+  isolation:isolate;
+}
+.skyband canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.skyband .skyband-label{
+  position:absolute; left:20px; bottom:12px; z-index:2;
+  font-family: var(--font-mono); font-size:12px; letter-spacing:.06em;
+  color: rgba(255,255,255,0.92); text-transform:uppercase;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.35);
+}
+.skyband .skyband-earth{
+  position:absolute; right:14px; top:50%; transform:translateY(-50%);
+  width:68px; height:68px; z-index:2;
+}
+
+/* ---------- sidebar ---------- */
+.sidebar{
+  padding: 20px 16px 40px;
+  border-right: 1px solid var(--border);
+}
+.brand{ display:flex; align-items:center; gap:10px; padding: 4px 4px 18px; }
+.brand-mark{ width:30px; height:30px; border-radius:8px; background:linear-gradient(135deg,var(--steel),var(--aqi-good)); }
+.brand h1{ font-size:18px; }
+.search-box{
+  display:flex; gap:6px; padding:10px; margin-bottom:14px;
+}
+.search-box input{
+  flex:1; border:1px solid var(--border); background:transparent; color:var(--text);
+  border-radius: var(--radius-sm); padding:8px 10px; font-family: var(--font-body); font-size:13px;
+}
+.search-box button{
+  border:none; background: var(--steel); color:#fff; border-radius: var(--radius-sm); padding:8px 12px; font-size:13px; font-weight:600;
+}
+.city-list{ display:flex; flex-direction:column; gap:4px; padding: 0 4px; }
+.city-row{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 10px; border-radius: var(--radius-sm); cursor:pointer; font-size:13px;
+  border:1px solid transparent;
+}
+.city-row:hover{ background: var(--border); }
+.city-row.active{ border-color: var(--steel); background: rgba(74,111,161,0.10); }
+.city-row .dot{ width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+.city-row .name{ flex:1; margin-left:8px; }
+.city-row .val{ font-family: var(--font-mono); color: var(--text-muted); font-size:12px; }
+
+.theme-toggle{
+  margin: 18px 4px 0; width:calc(100% - 8px); padding:9px; border-radius: var(--radius-sm);
+  border:1px solid var(--border); background:transparent; color:var(--text); font-size:13px;
+}
+
+/* ---------- main ---------- */
+.main{ padding: 0 0 60px; }
+.topline{ display:flex; justify-content:space-between; align-items:center; padding: 20px 20px 0; }
+.topline .location{ font-size:20px; }
+.topline .clock{ font-family: var(--font-mono); font-size:12px; color:var(--text-muted); }
+
+.reading-grid{
+  display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap:14px; padding: 18px 20px;
+}
+.card{ padding:18px; }
+.aqi-card{ grid-column: span 2; display:flex; align-items:center; gap:20px; }
+@media (max-width:600px){ .aqi-card{ grid-column: span 1; flex-direction:column; align-items:flex-start; } }
+.aqi-number{ font-family: var(--font-mono); font-size:52px; font-weight:600; line-height:1; }
+.aqi-meta{ flex:1; }
+.aqi-category{ font-family: var(--font-display); font-weight:600; font-size:16px; margin-top:4px; }
+.aqi-advisory{ font-size:12.5px; color: var(--text-muted); margin-top:6px; line-height:1.5; }
+.pollutant-row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; }
+.pollutant-chip{
+  font-family: var(--font-mono); font-size:11px; padding:4px 9px; border-radius:20px;
+  border:1px solid var(--border); color: var(--text-muted);
+}
+.stat-label{ font-size:11px; text-transform:uppercase; letter-spacing:.06em; color: var(--text-muted); }
+.stat-value{ font-family: var(--font-mono); font-size:26px; margin-top:6px; }
+.stat-sub{ font-size:12px; color: var(--text-muted); margin-top:2px; }
+
+/* ---------- tabs ---------- */
+.tabbar{ display:flex; gap:4px; padding: 4px 20px; overflow-x:auto; border-bottom:1px solid var(--border); }
+.tab-btn{
+  border:none; background:transparent; color: var(--text-muted); font-weight:600; font-size:13px;
+  padding:12px 14px; border-bottom:2px solid transparent; white-space:nowrap;
+}
+.tab-btn.active{ color: var(--text); border-color: var(--steel); }
+.tab-panel{ display:none; padding: 18px 20px; }
+.tab-panel.active{ display:block; }
+
+/* map */
+#map{ height: 420px; border-radius: var(--radius); overflow:hidden; }
+
+/* forecast */
+.forecast-strip{ display:flex; gap:10px; overflow-x:auto; padding-bottom:6px; }
+.forecast-day{ min-width:96px; padding:14px 10px; text-align:center; }
+.forecast-day .d{ font-size:12px; color:var(--text-muted); text-transform:uppercase; }
+.forecast-day .icon{ font-size:26px; margin:8px 0; }
+.forecast-day .hi{ font-family:var(--font-mono); font-weight:600; }
+.forecast-day .lo{ font-family:var(--font-mono); color:var(--text-muted); font-size:12px; }
+canvas.chart{ width:100%; height:180px; }
+.moon-row{ display:flex; align-items:center; gap:16px; }
+.moon-icon{ font-size:40px; }
+
+/* health */
+.chip-select{ display:flex; flex-wrap:wrap; gap:8px; margin: 10px 0 16px; }
+.chip{
+  padding:7px 12px; border-radius:20px; border:1px solid var(--border); font-size:12.5px; color:var(--text-muted);
+}
+.chip.selected{ background: var(--steel); border-color: var(--steel); color:#fff; }
+.field-row{ display:flex; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+.field{ display:flex; flex-direction:column; gap:6px; font-size:12px; color:var(--text-muted); }
+.field select, .field input{
+  border:1px solid var(--border); background:transparent; color:var(--text); border-radius:var(--radius-sm); padding:7px 9px; font-family:var(--font-body);
+}
+.btn-primary{
+  background: var(--steel); color:#fff; border:none; border-radius: var(--radius-sm); padding:10px 16px; font-weight:600; font-size:13px;
+}
+.risk-banner{ padding:16px; border-radius: var(--radius-sm); margin-top:14px; border-left:4px solid var(--steel); }
+.precaution-list{ margin:10px 0 0; padding-left:18px; font-size:13px; line-height:1.7; }
+.disclaimer{ font-size:11.5px; color: var(--text-muted); margin-top:14px; border-top:1px solid var(--border); padding-top:10px; }
+
+/* scheduler */
+.activity-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap:8px; margin-bottom:16px; }
+.activity-opt{ padding:12px 10px; text-align:center; font-size:12px; border:1px solid var(--border); border-radius:var(--radius-sm); }
+.activity-opt:hover{ border-color: var(--steel); }
+.activity-opt .ic{ font-size:20px; display:block; margin-bottom:6px; }
+.schedule-item{ display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid var(--border); font-size:13px; }
+.schedule-item .win{ font-family: var(--font-mono); font-size:11px; padding:3px 8px; border-radius:12px; }
+.window-good{ background: rgba(79,180,119,0.18); color: var(--aqi-good); }
+.window-bad{ background: rgba(217,83,79,0.18); color: var(--aqi-unhealthy); }
+
+/* jarvis chat */
+.chat-window{ height: 360px; overflow-y:auto; padding:12px; display:flex; flex-direction:column; gap:10px; }
+.msg{ max-width:78%; padding:9px 12px; border-radius:12px; font-size:13px; line-height:1.5; }
+.msg.bot{ background: var(--border); align-self:flex-start; border-bottom-left-radius:2px; }
+.msg.user{ background: var(--steel); color:#fff; align-self:flex-end; border-bottom-right-radius:2px; }
+.chat-input-row{ display:flex; gap:8px; padding:12px; border-top:1px solid var(--border); }
+.chat-input-row input{ flex:1; border:1px solid var(--border); background:transparent; color:var(--text); border-radius:20px; padding:9px 14px; font-family:var(--font-body); }
+.chat-input-row button{ border:none; background: var(--steel); color:#fff; width:38px; height:38px; border-radius:50%; }
+.suggestion-row{ display:flex; gap:6px; flex-wrap:wrap; padding: 0 12px 10px; }
+.suggestion-chip{ font-size:11.5px; padding:5px 10px; border:1px solid var(--border); border-radius:14px; color:var(--text-muted); }
+
+/* footer note */
+.api-note{ font-size:11px; color: var(--text-muted); padding: 10px 20px 30px; }
+.api-note code{ background: var(--border); padding:2px 5px; border-radius:4px; }
+
+@media (prefers-reduced-motion: reduce){
+  .skyband canvas{ animation: none !important; }
+}

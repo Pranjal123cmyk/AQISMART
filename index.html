@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skyline — Live Air & Weather</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <h1>Skyline</h1>
+    </div>
+
+    <div class="search-box">
+      <input id="citySearch" type="text" placeholder="Search any city…" autocomplete="off">
+      <button id="searchBtn">Go</button>
+    </div>
+    <div id="searchResults" style="padding:0 4px 10px; font-size:12.5px;"></div>
+
+    <div class="city-list" id="cityList"></div>
+
+    <button class="theme-toggle" id="themeToggle">🌙 Dark mode</button>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- signature sky band -->
+    <div class="skyband glass" id="skyband">
+      <canvas id="skybandCanvas"></canvas>
+      <div class="skyband-label" id="skybandLabel">Reading the air…</div>
+      <div class="skyband-earth" id="earthMount"></div>
+    </div>
+
+    <div class="topline">
+      <div class="location" id="locationName">—</div>
+      <div class="clock" id="clock">—</div>
+    </div>
+
+    <!-- top-line readings -->
+    <div class="reading-grid">
+      <div class="card glass aqi-card">
+        <div class="aqi-number mono" id="aqiNumber">--</div>
+        <div class="aqi-meta">
+          <div class="stat-label">Air Quality Index</div>
+          <div class="aqi-category" id="aqiCategory">Loading</div>
+          <div class="aqi-advisory" id="aqiAdvisory">Fetching live readings…</div>
+          <div class="pollutant-row" id="pollutantRow"></div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="stat-label">Temperature</div>
+        <div class="stat-value" id="tempValue">--°</div>
+        <div class="stat-sub" id="feelsLike">feels like --°</div>
+      </div>
+
+      <div class="card glass">
+        <div class="stat-label">Humidity / Wind</div>
+        <div class="stat-value" id="humidityValue">--%</div>
+        <div class="stat-sub" id="windValue">wind -- km/h</div>
+      </div>
+    </div>
+
+    <!-- tabs -->
+    <div class="tabbar">
+      <button class="tab-btn active" data-tab="map">Map</button>
+      <button class="tab-btn" data-tab="forecast">Forecast</button>
+      <button class="tab-btn" data-tab="health">Health Assistant</button>
+      <button class="tab-btn" data-tab="scheduler">Scheduler</button>
+      <button class="tab-btn" data-tab="jarvis">Ask Jarvis</button>
+    </div>
+
+    <!-- MAP TAB -->
+    <section class="tab-panel active" id="tab-map">
+      <div id="map" class="glass"></div>
+    </section>
+
+    <!-- FORECAST TAB -->
+    <section class="tab-panel" id="tab-forecast">
+      <div class="card glass" style="margin-bottom:14px;">
+        <div class="stat-label" style="margin-bottom:10px;">7-Day Forecast</div>
+        <div class="forecast-strip" id="forecastStrip"></div>
+      </div>
+      <div class="card glass" style="margin-bottom:14px;">
+        <div class="stat-label" style="margin-bottom:6px;">Hourly Precipitation Probability</div>
+        <canvas class="chart" id="precipChart"></canvas>
+      </div>
+      <div class="card glass moon-row">
+        <div class="moon-icon" id="moonIcon">🌕</div>
+        <div>
+          <div class="stat-label">Moon Phase</div>
+          <div class="stat-value" id="moonPhase" style="font-size:16px;">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEALTH TAB -->
+    <section class="tab-panel" id="tab-health">
+      <div class="card glass">
+        <div class="stat-label" style="margin-bottom:8px;">Your Profile</div>
+        <div class="field-row">
+          <div class="field">Age
+            <input type="number" id="healthAge" placeholder="e.g. 29" min="0" max="110">
+          </div>
+          <div class="field">Activity level
+            <select id="healthActivity">
+              <option value="low">Low</option>
+              <option value="moderate" selected>Moderate</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+        <div class="stat-label" style="margin-bottom:6px;">Conditions (optional)</div>
+        <div class="chip-select" id="conditionChips">
+          <div class="chip" data-cond="asthma">Asthma</div>
+          <div class="chip" data-cond="heart">Heart condition</div>
+          <div class="chip" data-cond="pregnancy">Pregnancy</div>
+          <div class="chip" data-cond="elderly">65+</div>
+          <div class="chip" data-cond="child">Young child</div>
+        </div>
+        <button class="btn-primary" id="assessBtn">Assess My Risk</button>
+        <div id="riskOutput"></div>
+        <div class="disclaimer">This assessment is informational only and not a substitute for professional medical advice. In a medical emergency, call your local emergency number immediately.</div>
+      </div>
+    </section>
+
+    <!-- SCHEDULER TAB -->
+    <section class="tab-panel" id="tab-scheduler">
+      <div class="card glass">
+        <div class="stat-label" style="margin-bottom:8px;">Add an outdoor activity</div>
+        <div class="activity-grid" id="activityGrid"></div>
+        <div class="stat-label" style="margin:10px 0 6px;">Best windows in the next 48 hours</div>
+        <div id="scheduleList"></div>
+      </div>
+    </section>
+
+    <!-- JARVIS TAB -->
+    <section class="tab-panel" id="tab-jarvis">
+      <div class="card glass" style="padding:0; overflow:hidden;">
+        <div class="chat-window" id="chatWindow"></div>
+        <div class="suggestion-row" id="chatSuggestions"></div>
+        <div class="chat-input-row">
+          <input type="text" id="chatInput" placeholder="Ask about today's air, weather, or advice…">
+          <button id="chatSend">➤</button>
+        </div>
+      </div>
+      <p class="api-note">Jarvis answers using live data on this page with a rule-based reasoning layer — no external AI key needed. Want smarter free-text answers? Open <code>jarvis.js</code> and wire <code>CONFIG.AI_API_KEY</code> to your own LLM provider inside <code>callExternalAI()</code>.</p>
+    </section>
+
+    <p class="api-note" id="keyNote"></p>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="app.js"></script>
+<script src="jarvis.js"></script>
+</body>
+</html>
